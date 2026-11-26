@@ -8,7 +8,7 @@
  *   npm run resume:link -- --variant fullstack --days 14
  *
  * LINK_SECRET must match the secret bound to the resume-links Worker:
- *   doppler run -p personal -c prd_resume -- npm run resume:link
+ *   LINK_SECRET=$(doppler secrets get RESUME_LINK_SECRET -p personal -c prd_biblequiz --plain) npm run resume:link
  */
 import { createHmac } from 'node:crypto';
 
