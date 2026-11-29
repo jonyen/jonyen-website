@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code in review: 2026 · Jonathan Yen</title>
+<meta name="description" content="In 14 years on GitHub I started 9 projects. In 2026 I started 65. A look at what changed when AI tools made building cheap.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Jonathan Yen">
+<meta property="og:title" content="Code in review: 2026">
+<meta property="og:description" content="14 years: 9 projects. 2026: 65. What changed when building got cheap.">
+<meta property="og:url" content="https://jonyen.com/codeinreview/2026/">
+<meta property="og:image" content="https://jonyen.com/codeinreview/2026/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script data-goatcounter="https://jonyen-website.goatcounter.com/count"
+        data-goatcounter-settings='{"path": "/"}'
+        async src="https://gc.zgo.at/count.v5.js"
+        crossorigin="anonymous"
+        integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
+<style>
+  .viz-root {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface-1: #1a1a19;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --empty: #242423;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181;
+    --seq-1: #1c5cab; --seq-2: #2a78d6; --seq-3: #5598e7; --seq-4: #9ec5f4;
+    color: var(--text-primary);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0d0d0d; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  .viz-root { max-width: 920px; margin: 0 auto; padding: 32px 20px 80px; }
+  nav { display: flex; justify-content: space-between; align-items: center; font-size: 15px; margin-bottom: 56px; }
+  nav a { color: var(--text-secondary); text-decoration: none; }
+  nav a:hover { color: var(--text-primary); }
+  .eyebrow { font-size: 14px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; }
+  header h1 { font-size: clamp(44px, 9vw, 88px); line-height: 0.98; letter-spacing: -0.035em; margin: 14px 0 20px; }
+  header p { font-size: clamp(18px, 2.6vw, 22px); line-height: 1.5; color: var(--text-secondary); max-width: 680px; margin: 0; }
+  header p b { color: var(--text-primary); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 40px 0 8px; }
+  .tile { background: var(--surface-1); border-radius: 16px; padding: 20px 22px; border: 1px solid rgba(255,255,255,0.08); }
+  .tile .label { font-size: 14px; color: var(--text-secondary); }
+  .tile .value { font-size: 40px; font-weight: 650; letter-spacing: -0.02em; margin-top: 6px; }
+  .tile .delta { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+  section.card { background: var(--surface-1); border-radius: 24px; padding: clamp(22px, 4vw, 44px); margin-top: 20px; border: 1px solid rgba(255,255,255,0.08); }
+  section.card h2 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.1; letter-spacing: -0.02em; margin: 10px 0 10px; }
+  section.card p.sub { font-size: 17px; line-height: 1.5; color: var(--text-secondary); margin: 0 0 8px; max-width: 680px; }
+  section.card p.sub b { color: var(--text-primary); }
+  .chart { position: relative; margin-top: 24px; }
+  .chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .h-md { height: 340px; } .h-lg { height: 440px; } .h-sm { height: 200px; }
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--text-muted); margin-top: 18px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--text-secondary); align-items: center; }
+  .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 7px; }
+  .tick { fill: var(--text-muted); font-size: 13px; }
+  .lbl { fill: var(--text-primary); font-size: 15px; font-weight: 600; }
+  .lbl2 { fill: var(--text-secondary); font-size: 13px; }
+  .seg-lbl { fill: #fff; font-size: 13px; font-weight: 600; }
+  .seg-lbl.dark { fill: #0b0b0b; }
+  details { margin-top: 14px; font-size: 14px; color: var(--text-secondary); }
+  details summary { cursor: pointer; color: var(--text-muted); }
+  table { border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  td, th { padding: 4px 14px 4px 0; text-align: left; font-weight: 400; }
+  th { color: var(--text-muted); }
+  .closing { margin-top: 56px; font-size: clamp(20px, 3vw, 26px); line-height: 1.45; color: var(--text-secondary); max-width: 700px; }
+  .closing b { color: var(--text-primary); }
+  .notes { margin-top: 40px; font-size: 13px; line-height: 1.6; color: var(--text-muted); max-width: 700px; }
+  .notes a { color: var(--text-secondary); }
+  #tip { position: fixed; pointer-events: none; background: #2c2c2a; color: var(--text-primary); padding: 9px 12px; border-radius: 8px; font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity .1s; box-shadow: 0 4px 16px rgba(0,0,0,.5); max-width: 260px; z-index: 9; }
+  #tip .m { color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <nav><a href="/">← jonyen.com</a><a href="https://github.com/jonyen">github.com/jonyen</a></nav>
+
+  <header>
+    <div class="eyebrow">Code in review · 2026</div>
+    <h1>14 years: 9 projects.<br>2026: 65.</h1>
+    <p>I’ve had a GitHub account since 2011. Until this year I started a new project about once every year and a half. In 2026, with AI coding tools, <b>I started 65</b>. Here’s what that looked like.</p>
+    <div class="tiles" id="tiles"></div>
+  </header>
+
+  <section class="card">
+    <div class="eyebrow">New projects per year</div>
+    <h2>Fourteen quiet years, then this one.</h2>
+    <p class="sub">New repositories on my GitHub each year, forks excluded. 2026 is through November 29.</p>
+    <div class="chart h-md" id="c-years"></div>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">A year of first commits</div>
+    <h2>Every square is a day. Every lit one started something.</h2>
+    <p class="sub">The first half of the year is nearly empty. From July on I started about 11 projects a month. The busiest day was <b>August 15, with 6</b>.</p>
+    <div class="chart" id="c-heat"></div>
+    <div class="foot"><div class="legend" id="heat-legend"></div><span>New repos per day</span></div>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">How long they lasted</div>
+    <h2>A quarter lasted a day. Almost half kept going.</h2>
+    <p class="sub">Each line is one 2026 project, from its first commit to its latest push. <b>18</b> were one-day experiments, <b>18</b> ran up to a month, and <b>29</b> ran longer. Starting is cheap now; deciding what’s worth finishing is the job.</p>
+    <div class="chart h-lg" id="c-life"></div>
+    <div class="foot"><div class="legend">
+      <span><span class="key" style="background:var(--seq-1)"></span>1 day</span>
+      <span><span class="key" style="background:var(--seq-3)"></span>Up to a month</span>
+      <span><span class="key" style="background:var(--seq-4)"></span>Over a month</span>
+      <span><span class="key" style="background:var(--text-primary);border-radius:50%"></span>Pushed in the last 30 days</span>
+    </div></div>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">What they’re written in</div>
+    <h2>Swift went from 1 project to 16.</h2>
+    <p class="sub">Share of new projects by primary language. AI tools didn’t just make me faster in languages I knew; they got me shipping Apple Watch, iPhone, Mac and Apple TV apps.</p>
+    <div class="chart h-sm" id="c-langs"></div>
+    <div class="foot"><div class="legend" id="lang-legend"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">Commits, PRs and issues</div>
+    <h2>Six times the activity of the previous 14 years combined.</h2>
+    <p class="sub">GitHub contributions per year, including private repositories.</p>
+    <div class="chart h-md" id="c-contrib"></div>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">What it cost</div>
+    <h2 id="cost-h"></h2>
+    <p class="sub" id="cost-sub"></p>
+    <div class="chart h-md" id="c-cost"></div>
+    <div class="foot"><div class="legend">
+      <span><span class="key" style="background:var(--series-1)"></span>2026 GitHub projects</span>
+      <span><span class="key" style="background:var(--text-muted)"></span>Everything else</span>
+    </div><span>Logged usage only; earlier logs weren’t kept</span></div>
+  </section>
+
+  <p class="closing">Most of these are small tools for an audience of one: my family, my church, my house. <b>Building is cheap now. Choosing what’s worth finishing is the real work.</b></p>
+
+  <p class="notes">How this was counted: projects are repositories created on <a href="https://github.com/jonyen">my GitHub account</a>, forks excluded; 46 of the 65 from 2026 are private, so they’re shown here without names. “Before AI tools” means 2011–2024; 2025 was the transition year (7 projects). Compute cost is the API list-price equivalent of logged Claude Code usage from July 29 to November 29, 2026, not what my subscription billed. Data as of November 29, 2026.</p>
+</div>
+<div id="tip"></div>
+
+<script>
+const D = {"perYear":{"2011":0,"2012":0,"2013":0,"2014":3,"2015":2,"2016":1,"2017":0,"2018":1,"2019":1,"2020":0,"2021":0,"2022":1,"2023":0,"2024":0,"2025":7,"2026":65},"perDay":{"2026-01-25":1,"2026-02-15":1,"2026-04-08":1,"2026-04-10":1,"2026-04-12":1,"2026-04-17":1,"2026-06-15":2,"2026-07-07":1,"2026-07-19":1,"2026-07-21":1,"2026-07-24":1,"2026-07-28":1,"2026-07-30":1,"2026-07-31":1,"2026-08-05":1,"2026-08-07":3,"2026-08-08":1,"2026-08-10":2,"2026-08-11":3,"2026-08-12":2,"2026-08-15":5,"2026-08-16":2,"2026-08-20":1,"2026-08-24":1,"2026-08-25":1,"2026-08-27":1,"2026-09-02":1,"2026-09-07":1,"2026-09-08":1,"2026-09-15":2,"2026-09-16":1,"2026-09-17":1,"2026-09-19":1,"2026-09-30":2,"2026-10-02":1,"2026-10-05":1,"2026-10-06":1,"2026-10-07":2,"2026-10-12":4,"2026-10-15":1,"2026-10-19":1,"2026-10-21":1,"2026-10-22":1,"2026-10-27":1,"2026-10-31":1,"2026-11-08":1,"2026-11-24":1},"life":[["2026-01-25T04:01:52Z","2026-01-27T22:51:28Z"],["2026-02-15T02:41:44Z","2026-10-07T14:24:04Z"],["2026-04-08T17:13:06Z","2026-10-31T03:48:20Z"],["2026-04-10T13:14:46Z","2026-10-27T14:10:46Z"],["2026-04-12T04:17:40Z","2026-08-27T20:44:24Z"],["2026-04-17T13:43:43Z","2026-08-27T20:48:25Z"],["2026-06-15T01:34:23Z","2026-10-12T21:38:30Z"],["2026-06-15T04:14:27Z","2026-10-01T11:29:24Z"],["2026-07-07T02:04:11Z","2026-09-18T14:50:33Z"],["2026-07-19T13:28:57Z","2026-11-28T19:30:11Z"],["2026-07-21T13:18:39Z","2026-10-03T20:36:16Z"],["2026-07-24T17:40:47Z","2026-07-26T03:39:05Z"],["2026-07-28T01:11:41Z","2026-11-27T13:32:44Z"],["2026-07-30T14:47:19Z","2026-11-21T16:22:16Z"],["2026-07-31T14:22:13Z","2026-07-31T14:53:45Z"],["2026-08-05T19:30:26Z","2026-10-19T16:03:39Z"],["2026-08-07T12:24:06Z","2026-10-27T03:06:22Z"],["2026-08-07T12:43:18Z","2026-08-07T12:43:21Z"],["2026-08-07T14:18:42Z","2026-08-31T17:09:01Z"],["2026-08-08T01:46:47Z","2026-10-03T20:35:06Z"],["2026-08-10T18:02:51Z","2026-08-20T14:01:37Z"],["2026-08-10T20:20:01Z","2026-08-10T20:31:16Z"],["2026-08-11T20:57:43Z","2026-08-27T20:46:02Z"],["2026-08-11T22:18:09Z","2026-08-12T13:12:20Z"],["2026-08-11T23:13:58Z","2026-11-24T14:28:50Z"],["2026-08-12T20:42:51Z","2026-09-18T13:37:54Z"],["2026-08-12T22:43:07Z","2026-09-30T18:05:34Z"],["2026-08-15T22:32:52Z","2026-08-15T22:32:55Z"],["2026-08-15T22:33:12Z","2026-08-15T22:33:15Z"],["2026-08-15T22:33:23Z","2026-08-15T22:33:25Z"],["2026-08-15T22:33:30Z","2026-08-15T22:33:33Z"],["2026-08-15T22:33:42Z","2026-11-27T01:01:10Z"],["2026-08-16T02:55:16Z","2026-08-16T02:55:41Z"],["2026-08-16T02:59:47Z","2026-10-11T01:40:25Z"],["2026-08-20T21:01:23Z","2026-08-20T21:01:26Z"],["2026-08-24T10:05:00Z","2026-09-27T19:30:45Z"],["2026-08-25T18:27:11Z","2026-08-27T20:44:56Z"],["2026-08-27T20:18:14Z","2026-11-04T20:34:14Z"],["2026-09-02T15:23:57Z","2026-11-20T17:52:15Z"],["2026-09-07T11:41:28Z","2026-10-25T02:32:17Z"],["2026-09-08T03:13:07Z","2026-09-10T17:34:55Z"],["2026-09-15T21:02:44Z","2026-09-23T14:21:04Z"],["2026-09-15T22:58:45Z","2026-10-03T20:35:49Z"],["2026-09-16T23:49:25Z","2026-09-17T22:02:43Z"],["2026-09-17T20:43:30Z","2026-09-17T20:43:33Z"],["2026-09-19T23:50:40Z","2026-09-23T03:14:33Z"],["2026-09-30T02:02:25Z","2026-11-19T15:19:22Z"],["2026-09-30T10:42:41Z","2026-11-19T15:17:03Z"],["2026-10-02T17:58:54Z","2026-10-19T19:25:42Z"],["2026-10-05T00:15:55Z","2026-11-19T15:17:04Z"],["2026-10-06T06:11:53Z","2026-11-19T16:15:14Z"],["2026-10-07T16:45:06Z","2026-10-07T16:45:11Z"],["2026-10-07T16:45:32Z","2026-10-27T17:28:08Z"],["2026-10-12T01:53:36Z","2026-11-25T15:46:07Z"],["2026-10-12T21:24:41Z","2026-10-12T21:37:00Z"],["2026-10-12T22:24:48Z","2026-10-12T22:54:32Z"],["2026-10-12T22:54:20Z","2026-10-12T22:54:23Z"],["2026-10-15T02:50:31Z","2026-11-06T04:51:16Z"],["2026-10-19T16:03:18Z","2026-11-18T12:37:50Z"],["2026-10-21T01:33:51Z","2026-10-28T01:24:00Z"],["2026-10-22T00:44:45Z","2026-10-22T00:44:49Z"],["2026-10-27T04:18:59Z","2026-11-19T15:19:24Z"],["2026-10-31T03:54:47Z","2026-11-01T12:23:03Z"],["2026-11-08T19:24:22Z","2026-11-19T15:19:23Z"],["2026-11-24T04:50:05Z","2026-11-24T14:09:54Z"]],"langs":[{"name":"2011–2024","note":"9 projects","total":9,"counts":{"Other":3,"Swift":1,"Python":2,"JavaScript":2,"TypeScript":1}},{"name":"2026","note":"65 projects","total":65,"counts":{"TypeScript":11,"Swift":16,"JavaScript":12,"Python":12,"Other":8,"HTML":6}}],"contrib":{"2011":1,"2012":13,"2013":0,"2014":80,"2015":20,"2016":128,"2017":8,"2018":17,"2019":238,"2020":14,"2021":6,"2022":39,"2023":4,"2024":0,"2025":217,"2026":3792},"costs":{"2026-07":{"projects":123.17,"other":3.52},"2026-08":{"projects":2464.71,"other":1249.73},"2026-09":{"projects":25.87,"other":65.39},"2026-10":{"projects":823.56,"other":649.01},"2026-11":{"projects":1341.51,"other":2137.55}}};
+const NS = 'http://www.w3.org/2000/svg';
+const root = document.querySelector('.viz-root');
+const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+const tip = document.getElementById('tip');
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function text(parent, x, y, str, cls, anchor = 'start') { const t = el('text', { x, y, class: cls, 'text-anchor': anchor }, parent); t.textContent = str; return t; }
+function hover(node, html) {
+  const show = e => { const p = e.touches ? e.touches[0] : e; tip.innerHTML = html; tip.style.opacity = 1; tip.style.left = Math.min(p.clientX + 14, innerWidth - 270) + 'px'; tip.style.top = (p.clientY + 14) + 'px'; };
+  node.addEventListener('mousemove', show); node.addEventListener('touchstart', show, { passive: true });
+  node.addEventListener('mouseleave', () => tip.style.opacity = 0);
+}
+document.addEventListener('scroll', () => tip.style.opacity = 0, { passive: true });
+function svgFor(id) { const host = document.getElementById(id); host.innerHTML = ''; const { width: W, height: H } = host.getBoundingClientRect(); return { svg: el('svg', { viewBox: `0 0 ${W} ${H}` }, host), W, H, host }; }
+function colPath(x, y, w, h, r = 4) { r = Math.min(r, h, w / 2); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+const usd = v => '$' + Math.round(v).toLocaleString();
+const narrow = () => innerWidth < 600;
+
+// Tiles
+(() => {
+  const totalCost = Object.values(D.costs).reduce((s, v) => s + v.projects + v.other, 0);
+  const t = [
+    ['New projects in 2026', '65', 'vs. 9 in 2011–2024'],
+    ['Contributions in 2026', D.contrib['2026'].toLocaleString(), 'vs. 568 in 2011–2024'],
+    ['Languages used', '9', 'Swift leads with 16 projects'],
+    ['Compute, list price', usd(totalCost), 'Jul 29 – Nov 29, logged'],
+  ];
+  document.getElementById('tiles').innerHTML = t.map(([l, v, d]) => `<div class="tile"><div class="label">${l}</div><div class="value">${v}</div><div class="delta">${d}</div></div>`).join('');
+})();
+
+function drawYears() {
+  const counts = D.perYear, years = Object.keys(counts);
+  const { svg, W, H } = svgFor('c-years');
+  const padL = 32, padB = 28, padT = 26, plotH = H - padB - padT, max = 70;
+  const y = v => padT + plotH * (1 - v / max);
+  [0, 20, 40, 60].forEach(v => { el('line', { x1: padL, x2: W, y1: y(v), y2: y(v), stroke: v ? css('--grid') : css('--axis') }, svg); text(svg, padL - 8, y(v) + 4, v, 'tick', 'end'); });
+  const band = (W - padL) / years.length, bw = Math.min(28, band * 0.6);
+  years.forEach((yr, i) => {
+    const v = counts[yr], x = padL + i * band + (band - bw) / 2;
+    if (v) el('path', { d: colPath(x, y(v), bw, y(0) - y(v)), fill: yr === '2026' ? css('--series-1') : css('--text-muted') }, svg);
+    if (i % (narrow() ? 3 : 2) === 1 || yr === '2026') text(svg, x + bw / 2, H - 6, `’${yr.slice(2)}`, 'tick', 'middle');
+    if (v && ['2026', '2025', '2014'].includes(yr)) text(svg, x + bw / 2, y(v) - 8, v, 'lbl', 'middle');
+    hover(el('rect', { x: padL + i * band, y: padT, width: band, height: plotH, fill: 'transparent' }, svg), `<b>${yr}</b><br>${v} new project${v === 1 ? '' : 's'}`);
+  });
+}
+
+function drawHeat() {
+  const counts = D.perDay;
+  const host = document.getElementById('c-heat');
+  const first = new Date(2025, 10, 29), end = new Date(2026, 10, 29), start = new Date(2025, 10, 23);
+  const weeks = Math.ceil(((end - start) / 864e5 + 1) / 7);
+  const strips = narrow() ? 4 : 2, per = Math.ceil(weeks / strips);
+  const W = host.getBoundingClientRect().width, padL = 34, labelH = 22, gapS = 22;
+  const cell = Math.floor((W - padL) / per), s = cell - 3;
+  const H = strips * (labelH + 7 * cell) + (strips - 1) * gapS;
+  host.style.height = H + 'px';
+  const { svg } = svgFor('c-heat');
+  const color = n => n === 0 ? css('--empty') : n === 1 ? css('--seq-1') : n === 2 ? css('--seq-2') : n <= 3 ? css('--seq-3') : css('--seq-4');
+  const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  for (let st = 0; st < strips; st++) {
+    const yTop = st * (labelH + 7 * cell + gapS) + labelH;
+    ['Mon', 'Wed', 'Fri'].forEach((d, i) => text(svg, padL - 6, yTop + (1 + i * 2) * cell + s / 2 + 4, d, 'tick', 'end'));
+    let lastM = -1;
+    for (let wi = 0; wi < per; wi++) {
+      const w = st * per + wi; if (w >= weeks) break;
+      for (let dow = 0; dow < 7; dow++) {
+        const d = new Date(start); d.setDate(start.getDate() + w * 7 + dow);
+        if (d > end || d < first) continue;
+        const n = counts[key(d)] || 0;
+        const r = el('rect', { x: padL + wi * cell, y: yTop + dow * cell, width: s, height: s, rx: Math.min(4, s / 4), fill: color(n) }, svg);
+        hover(r, `<b>${d.toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}</b><br>${n} new project${n === 1 ? '' : 's'}`);
+        if (d.getMonth() !== lastM && d.getDate() <= 7 && (d.getDate() === 1 || dow === 0)) { lastM = d.getMonth(); text(svg, padL + wi * cell, yTop - 7, d.toLocaleString('en', { month: 'short' }), 'tick'); }
+      }
+    }
+  }
+  document.getElementById('heat-legend').innerHTML = '<span>0</span>' + ['--empty', '--seq-1', '--seq-2', '--seq-3', '--seq-4'].map(c => `<span class="key" style="background:var(${c});margin:0"></span>`).join('') + '<span>4+ a day</span>';
+}
+
+function drawLife() {
+  const L = D.life, t0 = new Date('2026-01-01'), t1 = new Date('2026-11-30'), now = new Date('2026-11-29T23:59:59Z');
+  const { svg, W, H } = svgFor('c-life');
+  const padB = 26, x = d => (d - t0) / (t1 - t0) * (W - 8), row = (H - padB) / L.length;
+  for (let m = 0; m < 11; m++) { const d = new Date(2026, m, 1); el('line', { x1: x(d), x2: x(d), y1: 0, y2: H - padB, stroke: css('--grid') }, svg); if (m % 2 === 0) text(svg, x(d), H - 6, d.toLocaleString('en', { month: 'short' }), 'tick', m ? 'middle' : 'start'); }
+  L.forEach(([c0, e0], i) => {
+    const c = new Date(c0), e = new Date(e0), span = (e - c) / 864e5, idle = (now - e) / 864e5;
+    const col = span <= 1 ? css('--seq-1') : span <= 30 ? css('--seq-3') : css('--seq-4'), cy = i * row + row / 2, x1 = x(c), x2 = Math.max(x(e), x1 + 3);
+    el('line', { x1, x2, y1: cy, y2: cy, stroke: col, 'stroke-width': Math.min(4, row * 0.6), 'stroke-linecap': 'round' }, svg);
+    if (idle <= 30) el('circle', { cx: x2, cy, r: 3, fill: css('--text-primary'), stroke: css('--surface-1'), 'stroke-width': 1.5 }, svg);
+    const f = d => d.toLocaleDateString('en', { month: 'short', day: 'numeric' });
+    hover(el('rect', { x: 0, y: i * row, width: W, height: row, fill: 'transparent' }, svg), `<b>${f(c)} → ${f(e)}</b><br><span class="m">${Math.max(1, Math.round(span))} day${Math.round(span) > 1 ? 's' : ''} of activity${idle <= 30 ? ' · still active' : ''}</span>`);
+  });
+}
+
+function drawLangs() {
+  const order = ['Swift', 'Python', 'JavaScript', 'TypeScript', 'HTML'];
+  const colors = { Swift: '--series-1', Python: '--series-2', JavaScript: '--series-3', TypeScript: '--series-4', HTML: '--series-5', Other: '--text-muted' };
+  const { svg, W, H } = svgFor('c-langs');
+  const barH = 28, gap = 2;
+  D.langs.forEach((g, gi) => {
+    const yy = 18 + gi * (H / 2);
+    text(svg, 0, yy, g.name, 'lbl'); text(svg, W, yy, g.note, 'lbl2', 'end');
+    const n = g.total, parts = [...order, 'Other'].filter(l => g.counts[l]);
+    const usable = W - gap * (parts.length - 1); let x = 0;
+    parts.forEach(l => {
+      const w = g.counts[l] / n * usable, by = yy + 14, pct = Math.round(g.counts[l] / n * 100) + '%';
+      el('rect', { x, y: by, width: w, height: barH, rx: 4, fill: css(colors[l]) }, svg);
+      if (w > 40) text(svg, x + 8, by + barH / 2 + 5, pct, 'seg-lbl' + (l === 'TypeScript' ? ' dark' : ''));
+      hover(el('rect', { x, y: by, width: w, height: barH, fill: 'transparent' }, svg), `<b>${g.name}: ${l}</b><br>${g.counts[l]} of ${n} projects (${pct})`);
+      x += w + gap;
+    });
+  });
+  document.getElementById('lang-legend').innerHTML = [...order, 'Other'].map(l => `<span><span class="key" style="background:var(${colors[l]})"></span>${l}</span>`).join('');
+}
+
+function drawContrib() {
+  const C = D.contrib, years = Object.keys(C);
+  const { svg, W, H } = svgFor('c-contrib');
+  const padL = 34, padB = 28, padT = 26, plotH = H - padB - padT, max = 4000, y = v => padT + plotH * (1 - v / max);
+  [0, 1000, 2000, 3000, 4000].forEach(v => { el('line', { x1: padL, x2: W, y1: y(v), y2: y(v), stroke: v ? css('--grid') : css('--axis') }, svg); text(svg, padL - 8, y(v) + 4, v ? v / 1000 + 'K' : '0', 'tick', 'end'); });
+  const band = (W - padL) / years.length, bw = Math.min(28, band * 0.6);
+  years.forEach((yr, i) => {
+    const v = C[yr], x = padL + i * band + (band - bw) / 2;
+    if (v) el('path', { d: colPath(x, y(v), bw, Math.max(2, y(0) - y(v))), fill: +yr >= 2025 ? css('--series-1') : css('--text-muted') }, svg);
+    if (i % (narrow() ? 3 : 2) === 1 || yr === '2026') text(svg, x + bw / 2, H - 6, `’${yr.slice(2)}`, 'tick', 'middle');
+    if (['2026', '2019'].includes(yr)) text(svg, x + bw / 2, y(v) - 8, v.toLocaleString(), 'lbl', 'middle');
+    hover(el('rect', { x: padL + i * band, y: padT, width: band, height: plotH, fill: 'transparent' }, svg), `<b>${yr}</b><br>${v.toLocaleString()} contributions`);
+  });
+}
+
+function drawCost() {
+  const months = Object.entries(D.costs);
+  const total = months.reduce((s, [, v]) => s + v.projects + v.other, 0), proj = months.reduce((s, [, v]) => s + v.projects, 0);
+  document.getElementById('cost-h').textContent = `${usd(total)} of AI compute, covered by a flat subscription.`;
+  document.getElementById('cost-sub').innerHTML = `That’s the API list-price value of my logged Claude Code usage from July 29 to November 29. <b>${usd(proj)}</b> of it went into the 2026 projects. It’s a floor: logs from earlier in the year, and most of September, weren’t kept.`;
+  const { svg, W, H } = svgFor('c-cost');
+  const padL = 40, padB = 28, padT = 26, plotH = H - padB - padT, max = 4000, y = v => padT + plotH * (1 - v / max);
+  [0, 1000, 2000, 3000, 4000].forEach(v => { el('line', { x1: padL, x2: W, y1: y(v), y2: y(v), stroke: v ? css('--grid') : css('--axis') }, svg); text(svg, padL - 8, y(v) + 4, v ? '$' + v / 1000 + 'K' : '$0', 'tick', 'end'); });
+  const band = (W - padL) / months.length, bw = Math.min(56, band * 0.5);
+  months.forEach(([m, v], i) => {
+    const x = padL + i * band + (band - bw) / 2, t = v.projects + v.other, hP = y(0) - y(v.projects), hO = y(v.projects) - y(t);
+    el('rect', { x, y: y(v.projects), width: bw, height: hP, fill: css('--series-1') }, svg);
+    if (hO > 3) el('path', { d: colPath(x, y(t), bw, hO - 2), fill: css('--text-muted') }, svg);
+    const d = new Date(m + '-15');
+    text(svg, x + bw / 2, H - 6, d.toLocaleString('en', { month: 'short' }), 'tick', 'middle');
+    text(svg, x + bw / 2, y(t) - 8, usd(t), 'lbl', 'middle');
+    if (m === '2026-09') text(svg, x + bw / 2, y(t) - 28, 'logs lost', 'lbl2', 'middle');
+    hover(el('rect', { x: padL + i * band, y: padT, width: band, height: plotH, fill: 'transparent' }, svg), `<b>${d.toLocaleString('en', { month: 'long' })}</b>${m === '2026-07' ? ' (from the 29th)' : ''}<br>2026 projects: ${usd(v.projects)}<br>Everything else: ${usd(v.other)}`);
+  });
+}
+
+function drawAll() { drawYears(); drawHeat(); drawLife(); drawLangs(); drawContrib(); drawCost(); }
+drawAll();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
+</script>
+</body>
+</html>
