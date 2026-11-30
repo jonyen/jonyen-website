@@ -22,7 +22,7 @@ const navItems = [
   { label: 'Portfolio', href: '#portfolio' },
   { label: 'Fun Facts', href: '#fun-facts' },
   { label: 'Contact', href: '#contact' },
-  { label: '2026 in Code', href: '/codeinreview/2026/' },
+  { label: '2026 in Code', href: '/year-in-code/2026/' },
 ];
 
 const socialLinks = [
