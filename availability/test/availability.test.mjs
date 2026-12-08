@@ -246,3 +246,59 @@ test('/schedule/ reads the page from the SITE binding when it is bound', async (
   const res = await worker.fetch(new Request('https://jonyen.com/schedule/'), { ...env, SITE, BUSY: fakeKv({ busy: feed(NOW) }) }, { waitUntil() {} });
   assert.match(await res.text(), /<script id="busy-data"/);
 });
+
+const refresh = (worker, BUSY, { token, extraEnv = { REFRESH_TOKEN: 'sesame' }, ctx = { waitUntil() {} } } = {}) =>
+  worker.fetch(
+    new Request('https://jonyen.com/schedule/busy.json', {
+      method: 'POST',
+      headers: token === undefined ? {} : { Authorization: `Bearer ${token}` },
+    }),
+    { ...env, ...extraEnv, BUSY },
+    ctx,
+  );
+
+test('POST busy.json with the token rebuilds, stores and drops the cached copy', async () => {
+  const BUSY = fakeKv({ busy: feed(NOW - 5 * 60_000) });
+  const deleted = [];
+  const cache = { match: async () => undefined, put: async () => {}, delete: async (key) => deleted.push(key.url) };
+  const worker = createHandler({ fetchImpl: fakeFetch(), now: () => NOW, cache });
+  const res = await refresh(worker, BUSY, { token: 'sesame' });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('Cache-Control'), 'no-store');
+  assert.deepEqual(await res.json(), { refreshed: true, generatedAt: iso(NOW) });
+  assert.equal(JSON.parse(BUSY.store.get('busy')).generatedAt, iso(NOW));
+  assert.deepEqual(deleted, ['https://jonyen.com/schedule/busy.json']);
+});
+
+test('POST busy.json without the right token changes nothing', async () => {
+  for (const [token, extraEnv] of [
+    [undefined, { REFRESH_TOKEN: 'sesame' }],
+    ['wrong', { REFRESH_TOKEN: 'sesame' }],
+    ['', { REFRESH_TOKEN: '' }],
+    ['undefined', {}],
+  ]) {
+    const BUSY = fakeKv({ busy: feed(NOW - 5 * 60_000) });
+    const fetchImpl = fakeFetch();
+    const res = await refresh(createHandler({ fetchImpl, now: () => NOW }), BUSY, { token, extraEnv });
+    assert.equal(res.status, 401);
+    assert.equal(fetchImpl.calls.length, 0);
+    assert.equal(JSON.parse(BUSY.store.get('busy')).generatedAt, iso(NOW - 5 * 60_000));
+  }
+});
+
+test('a partial refresh keeps the last complete build and says so', async () => {
+  const BUSY = fakeKv({ busy: feed(NOW - 5 * 60_000) });
+  const realError = console.error;
+  console.error = () => {};
+  const res = await refresh(createHandler({ fetchImpl: fakeFetch({ failOutlook: true }), now: () => NOW }), BUSY, { token: 'sesame' });
+  console.error = realError;
+  assert.equal(res.status, 502);
+  assert.deepEqual(await res.json(), { refreshed: false, reason: 'incomplete' });
+  assert.equal(JSON.parse(BUSY.store.get('busy')).generatedAt, iso(NOW - 5 * 60_000));
+});
+
+test('other methods on busy.json are still refused', async () => {
+  const worker = createHandler({ fetchImpl: fakeFetch(), now: () => NOW });
+  const res = await worker.fetch(new Request('https://jonyen.com/schedule/busy.json', { method: 'DELETE' }), env, { waitUntil() {} });
+  assert.equal(res.status, 405);
+});

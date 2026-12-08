@@ -12,6 +12,8 @@
  *   - work Outlook, read from a published "Can view when I'm busy" ICS feed
  *
  * GET /schedule/busy.json -> { generatedAt, from, to, incomplete, busy: [{ start, end }] }
+ * POST /schedule/busy.json -> rebuilds the feed at once and stores it, given
+ *                            "Authorization: Bearer <REFRESH_TOKEN>"
  * GET /schedule/          -> the GitHub Pages page, with the stored busy.json
  *                            inlined as <script id="busy-data"> so the first
  *                            paint already shows free times
@@ -307,6 +309,20 @@ export function mergeIntervals(intervals) {
   return out;
 }
 
+/**
+ * Whether an Authorization header carries the refresh secret. Both sides are
+ * hashed first, so the comparison's timing says nothing about the secret. With
+ * no secret configured nothing matches.
+ */
+async function sameSecret(header, secret) {
+  if (!secret || !header) return false;
+  const digest = async (text) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  const [a, b] = await Promise.all([digest(header), digest(`Bearer ${secret}`)]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
 const calendarList = (value) => value.split(',').map((id) => id.trim()).filter(Boolean);
 
 export function createHandler({ fetchImpl = fetch, now = Date.now, cache = null } = {}) {
@@ -377,14 +393,32 @@ export function createHandler({ fetchImpl = fetch, now = Date.now, cache = null 
     return new Response(html, { status: res.status, headers });
   }
 
+  // Rebuilds now instead of at the next cron run, for a calendar change that
+  // should show at once. The write is awaited, so the answer means it is stored.
+  async function refresh(request, env, key) {
+    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
+    if (!(await sameSecret(request.headers.get('Authorization'), env.REFRESH_TOKEN))) {
+      return Response.json({ error: 'unauthorized' }, { status: 401, headers });
+    }
+    const body = await build(env);
+    // As with the cron, a partial build does not replace a complete one.
+    if (body.incomplete) return Response.json({ refreshed: false, reason: 'incomplete' }, { status: 502, headers });
+    await env.BUSY.put(STORE_KEY, JSON.stringify(body));
+    // caches.default is per data centre: this clears the copy here, and other
+    // data centres keep theirs until it expires (CACHE_SECONDS at most).
+    if (cache) await cache.delete(key);
+    return Response.json({ refreshed: true, generatedAt: body.generatedAt }, { headers });
+  }
+
   return {
     async fetch(request, env, ctx) {
       const url = new URL(request.url);
       if (url.pathname === '/schedule/') return request.method === 'GET' ? page(request, env) : site(request, env);
       if (url.pathname !== '/schedule/busy.json') return new Response('Not found', { status: 404 });
+      const key = new Request(url.origin + url.pathname);
+      if (request.method === 'POST') return refresh(request, env, key);
       if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
 
-      const key = new Request(url.origin + url.pathname);
       const hit = cache && (await cache.match(key));
       if (hit) return hit;
 
