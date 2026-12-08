@@ -508,8 +508,9 @@
             if (cursor < winEnd) free.push([cursor, winEnd]);
             for (const [s, e] of free) place(s, e, 'free', `Free ${range(s, e)}`);
             const open = free.filter(([s, e]) => e - s >= 30 * 60000);
-            if (winEnd > now && winStart < dataEnd) {
-                textLines.push([`${fmtDow.format(day)}, ${fmtDate.format(day)}`, open.length ? open.map(([s, e]) => shortRange(s, e)).join(', ') : 'no open time']);
+            // A day with nothing open is left out of the list rather than named.
+            if (open.length) {
+                textLines.push([`${fmtDow.format(day)}, ${fmtDate.format(day)}`, open.map(([s, e]) => shortRange(s, e)).join(', ')]);
             }
             grid.append(col);
         }
