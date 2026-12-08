@@ -101,7 +101,7 @@ jobs:
       - name: Publish secrets
         working-directory: availability
         run: |
-          for name in GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GOOGLE_REFRESH_PERSONAL GOOGLE_REFRESH_ACTS2 OUTLOOK_ICS_URL; do
+          for name in GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GOOGLE_REFRESH_PERSONAL GOOGLE_REFRESH_ACTS2 OUTLOOK_ICS_URL REFRESH_TOKEN; do
             printenv "$name" | npx wrangler secret put "$name"
           done
         env:
@@ -110,6 +110,7 @@ jobs:
           GOOGLE_REFRESH_PERSONAL: ${{ secrets.SCHEDULE_GOOGLE_REFRESH_PERSONAL }}
           GOOGLE_REFRESH_ACTS2: ${{ secrets.SCHEDULE_GOOGLE_REFRESH_ACTS2 }}
           OUTLOOK_ICS_URL: ${{ secrets.SCHEDULE_OUTLOOK_ICS_URL }}
+          REFRESH_TOKEN: ${{ secrets.SCHEDULE_REFRESH_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 

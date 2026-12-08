@@ -10,8 +10,9 @@ workers_dev = false
 # every deploy just replaces the script behind it.
 #
 # GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_PERSONAL,
-# GOOGLE_REFRESH_ACTS2 and OUTLOOK_ICS_URL are set by the deploy workflow with
-# `wrangler secret put`. The refresh tokens carry only the calendar.freebusy
+# GOOGLE_REFRESH_ACTS2, OUTLOOK_ICS_URL and REFRESH_TOKEN are set by the deploy
+# workflow with `wrangler secret put`. REFRESH_TOKEN is the bearer secret for
+# POST /schedule/busy.json, which rebuilds the feed without waiting for cron. The refresh tokens carry only the calendar.freebusy
 # scope; mint new ones with availability/scripts/mint-google-token.mjs.
 
 [vars]
