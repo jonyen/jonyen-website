@@ -176,7 +176,8 @@
            border) plus 13 hours, so the legend sits in place before the grid is drawn. */
         .week {
             --hour: 36px; --head: calc(.8rem * 1.5 + 1.15rem * 1.3 + .4rem + 1px);
-            display: grid; grid-template-columns: 3.25rem repeat(5, 1fr);
+            --gutter: 3.25rem; --days: repeat(5, 1fr);
+            display: grid; grid-template-columns: var(--gutter) var(--days);
             min-height: calc(var(--head) + var(--hour) * 13);
         }
         .week .head { text-align: center; font-size: .8rem; color: var(--muted); padding-bottom: .4rem; border-bottom: 1px solid var(--line); }
@@ -188,6 +189,12 @@
             background: var(--free); border-left: 1px solid var(--bg);
             background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hour) - 1px), var(--line) calc(var(--hour) - 1px), var(--line) var(--hour));
         }
+        /* A narrow hatched strip stands in for a weekend the five days skip over. */
+        .weekend {
+            position: relative; height: calc(var(--hour) * 13); border-left: 1px solid var(--bg);
+            background: repeating-linear-gradient(135deg, var(--past) 0 4px, transparent 4px 8px);
+        }
+        .week .head.gap { border-bottom-color: transparent; }
         .col i { position: absolute; left: 3px; right: 3px; border-radius: 4px; background: var(--busy); }
         .col i.free { background: transparent; }
         .col i.past { left: 0; right: 0; border-radius: 0; background: var(--past); }
@@ -244,7 +251,7 @@
         .blocked p { margin: 0 0 .75rem; }
         .blocked p:last-child { margin: 0; }
         @media (max-width: 30rem) {
-            .week { --hour: 30px; --head: calc(.7rem * 1.5 + 1.15rem * 1.3 + .4rem + 1px); grid-template-columns: 2.75rem repeat(5, 1fr); }
+            .week { --hour: 30px; --head: calc(.7rem * 1.5 + 1.15rem * 1.3 + .4rem + 1px); --gutter: 2.75rem; }
             .week .head { font-size: .7rem; }
             .dialoghead .actions a { display: none; }
         }
@@ -273,8 +280,8 @@
             <h2 id="weeklabel"></h2>
             <div class="navbtns">
                 <button type="button" id="today">Today</button>
-                <button type="button" id="prev" aria-label="Previous week">‹</button>
-                <button type="button" id="next" aria-label="Next week">›</button>
+                <button type="button" id="prev" aria-label="Previous 5 weekdays">‹</button>
+                <button type="button" id="next" aria-label="Next 5 weekdays">›</button>
             </div>
         </div>
         <div class="week" id="week"></div>
@@ -406,9 +413,11 @@
             .formatToParts(ms).map(x => [x.type, x.value]));
         return Date.UTC(+p.year, p.month - 1, +p.day);
     }
-    const mondayOf = (day) => day - ((new Date(day).getUTCDay() + 6) % 7) * DAY;
+    const isWeekday = (day) => new Date(day).getUTCDay() % 6 !== 0;
+    const nextWeekday = (day) => { do day += DAY; while (!isWeekday(day)); return day; };
 
     let data = null;
+    // Each page is five weekdays in a row, rolling over weekends.
     let weekIndex = 0;
     let weeks = [];
 
@@ -424,24 +433,27 @@
         const busy = loaded ? data.busy.map(b => [Date.parse(b.start), Date.parse(b.end)]) : [];
         const now = Date.now();
         const today = homeDay(now);
-        const monday = weeks[weekIndex];
+        const days = weeks[weekIndex];
 
-        $('weeklabel').textContent = `Week of ${fmtDate.format(monday)}`;
+        $('weeklabel').textContent = `${fmtDate.format(days[0])} – ${fmtDate.format(days[4])}`;
         $('prev').disabled = weekIndex === 0;
         $('today').disabled = weekIndex === 0;
         $('next').disabled = weekIndex === weeks.length - 1;
 
+        // A weekend inside the five days gets its own narrow column.
+        const afterGap = (i) => i > 0 && days[i] - days[i - 1] > DAY;
         const grid = $('week');
+        grid.style.setProperty('--days', days.map((_, i) => afterGap(i) ? '.9rem 1fr' : '1fr').join(' '));
         grid.replaceChildren(document.createElement('div'));
-        for (let i = 0; i < 5; i++) {
-            const day = monday + i * DAY;
+        for (const [i, day] of days.entries()) {
+            if (afterGap(i)) grid.append(Object.assign(document.createElement('div'), { className: 'head gap' }));
             const head = document.createElement('div');
             head.className = day === today ? 'head today' : 'head';
             head.innerHTML = `${fmtDow.format(day)}<b>${new Date(day).getUTCDate()}</b>`;
             grid.append(head);
         }
 
-        const d0 = new Date(monday);
+        const d0 = new Date(days[0]);
         const hours = document.createElement('div');
         hours.className = 'hours';
         for (let h = START_HOUR; h < END_HOUR; h++) {
@@ -466,8 +478,14 @@
         const textLines = [];
 
         const dataEnd = loaded ? Date.parse(data.to) : 0;
-        for (let i = 0; i < 5; i++) {
-            const day = new Date(monday + i * DAY);
+        for (const [i, dayMs] of days.entries()) {
+            if (afterGap(i)) {
+                const gap = document.createElement('div');
+                gap.className = 'weekend';
+                gap.title = 'Weekend';
+                grid.append(gap);
+            }
+            const day = new Date(dayMs);
             const y = day.getUTCFullYear(), m = day.getUTCMonth(), d = day.getUTCDate();
             const winStart = zoned(HOME_TZ, y, m, d, START_HOUR);
             const winEnd = zoned(HOME_TZ, y, m, d, END_HOUR);
@@ -518,7 +536,7 @@
         }
 
         // Shown as a day heading over its times; copied as one "Day: times" line each.
-        freeLines = textLines.length ? textLines.map(([d, t]) => `${d}: ${t}`) : ['No open weekday time left this week.'];
+        freeLines = textLines.length ? textLines.map(([d, t]) => `${d}: ${t}`) : ['No open time left in these five weekdays.'];
         $('freetext').replaceChildren(...(textLines.length ? textLines : [['', freeLines[0]]]).map(([d, t]) => {
             const row = document.createElement('div');
             if (d) row.append(Object.assign(document.createElement('b'), { textContent: d }));
@@ -552,23 +570,35 @@
             setCopyState('', 'Press ⌘C to copy');
         }
     });
-    // Week 0 is the current week, or the coming one on a weekend.
+    // Page 0 starts today, or the next weekday.
     $('today').addEventListener('click', () => { if (weekIndex !== 0) { weekIndex = 0; render(); } });
     $('prev').addEventListener('click', () => { if (weekIndex > 0) { weekIndex--; render(); } });
     $('next').addEventListener('click', () => { if (weekIndex < weeks.length - 1) { weekIndex++; render(); } });
 
-    // On a weekend, start with the coming week.
-    const firstMonday = (() => {
-        const today = homeDay(Date.now());
-        return mondayOf(today) + (new Date(today).getUTCDay() % 6 === 0 ? 7 * DAY : 0);
+    // Start today, unless it is a weekend or today's hours are over.
+    const firstDay = (() => {
+        const now = Date.now();
+        const today = homeDay(now);
+        const d = new Date(today);
+        const over = now >= zoned(HOME_TZ, d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), END_HOUR);
+        return isWeekday(today) && !over ? today : nextWeekday(today);
     })();
-    weeks = [firstMonday];
+    // Pages of five weekdays from `firstDay` until one starts past `last`.
+    function pages(last) {
+        const out = [];
+        let day = firstDay;
+        do {
+            const page = [];
+            for (let i = 0; i < 5; i++, day = nextWeekday(day)) page.push(day);
+            out.push(page);
+        } while (day <= last);
+        return out;
+    }
+    weeks = pages(firstDay);
 
     function load(json) {
         data = json;
-        weeks = [];
-        const last = homeDay(Date.parse(json.to));
-        for (let monday = firstMonday; monday <= last; monday += 7 * DAY) weeks.push(monday);
+        weeks = pages(homeDay(Date.parse(json.to)));
         $('freebox').hidden = false;
         render();
     }
