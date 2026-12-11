@@ -280,8 +280,8 @@
             <h2 id="weeklabel"></h2>
             <div class="navbtns">
                 <button type="button" id="today">Today</button>
-                <button type="button" id="prev" aria-label="Previous 5 weekdays">‹</button>
-                <button type="button" id="next" aria-label="Next 5 weekdays">›</button>
+                <button type="button" id="prev" aria-label="Previous week">‹</button>
+                <button type="button" id="next" aria-label="Next week">›</button>
             </div>
         </div>
         <div class="week" id="week"></div>
@@ -417,7 +417,8 @@
     const nextWeekday = (day) => { do day += DAY; while (!isWeekday(day)); return day; };
 
     let data = null;
-    // Each page is five weekdays in a row, rolling over weekends.
+    // The first page is five weekdays in a row, rolling over a weekend; the
+    // rest are whole Monday-to-Friday weeks.
     let weekIndex = 0;
     let weeks = [];
 
@@ -583,15 +584,19 @@
         const over = now >= zoned(HOME_TZ, d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), END_HOUR);
         return isWeekday(today) && !over ? today : nextWeekday(today);
     })();
-    // Pages of five weekdays from `firstDay` until one starts past `last`.
+    // Page 0 is five weekdays in a row from `firstDay`. Later pages are whole
+    // Monday-to-Friday weeks, starting the Monday after firstDay's week, until
+    // one starts past `last`. Midweek, page 1 repeats the Monday and Tuesday
+    // that page 0 ran into, so every page after the first is a full week.
     function pages(last) {
-        const out = [];
+        const week = (day) => Array.from({ length: 5 }, (_, i) => day + i * DAY);
         let day = firstDay;
-        do {
-            const page = [];
-            for (let i = 0; i < 5; i++, day = nextWeekday(day)) page.push(day);
-            out.push(page);
-        } while (day <= last);
+        const out = [[]];
+        for (let i = 0; i < 5; i++, day = nextWeekday(day)) out[0].push(day);
+        const weekday = (new Date(firstDay).getUTCDay() + 6) % 7;
+        for (let monday = firstDay - weekday * DAY + 7 * DAY; monday <= last; monday += 7 * DAY) {
+            out.push(week(monday));
+        }
         return out;
     }
     weeks = pages(firstDay);
