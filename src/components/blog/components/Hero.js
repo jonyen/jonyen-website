@@ -648,7 +648,7 @@ export default function Hero() {
                   letterSpacing: '0.15em',
                 }}
               >
-                Full Stack Engineer
+                Software Engineer
               </Typography>
             </Box>
             <Typography
