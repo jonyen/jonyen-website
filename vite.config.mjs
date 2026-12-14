@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { transformWithOxc, version as viteVersion } from 'vite';
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Vite 8 (rolldown/oxc) only enables JSX for .jsx/.tsx files by default.
@@ -21,7 +21,11 @@ const transformJsxInJs = () => ({
 // GitHub Pages has no SPA fallback: a direct visit to /travel would get the
 // 404 page with a 404 status. Copy the app shell to <route>/index.html for each
 // client-side route in src/App.js, so those URLs load the app with a 200.
-const SPA_ROUTES = ['travel', 'portfolio'];
+// Each video in src/components/videos/videos.json gets its own videos/<slug>.
+const videos = JSON.parse(
+  readFileSync(new URL('./src/components/videos/videos.json', import.meta.url), 'utf8'),
+);
+const SPA_ROUTES = ['travel', 'portfolio', 'videos', ...videos.map((v) => `videos/${v.slug}`)];
 const spaRoutePages = () => ({
   name: 'spa-route-pages',
   apply: 'build',
