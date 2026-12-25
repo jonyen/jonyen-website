@@ -44,7 +44,7 @@
       "dates": "August 2022 – June 2025",
       "subtitle": "React/Node.js/GraphQL Software Engineer in Central AI and Confluence teams",
       "bullets": [
-        "Modernized Confluence frontend package management by migrating from Bolt to Yarn v2, cutting install time from 13 minutes to under 2 minutes (8.5x improvement)",
+        "Modernized Confluence frontend package management by migrating from Bolt to Yarn v2, cutting dependency install and dev environment startup from 13 minutes to under 2 minutes (8.5x improvement)",
         "Utilized observability tools such as Splunk and SignalFX for troubleshooting issues in production and staging environments",
         "Helped to deliver Rovo, the company's new flagship AI product, in record time by implementing core third-party connectors",
         "Led team of engineers to build a frontend autosuggestion component to improve search experience in Confluence",
@@ -97,7 +97,7 @@
       "bullets": [
         "Created build dashboard tool to help monitor status of builds across dozens of Aspera products",
         "Developed cloud-based product offering of Aspera on Amazon Web Services (known as Aspera on Demand)",
-        "Reduced the build process of Aspera On Demand offerings from 3 hours to 12 minutes (15x improvement)"
+        "Cut Aspera On Demand product image build and AWS Marketplace release from 3 hours to 12 minutes (15x improvement)"
       ]
     }
   ]

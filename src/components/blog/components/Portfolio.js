@@ -12,7 +12,7 @@ const projects = [
     title: 'Bolt to Yarn Migration',
     company: 'Atlassian',
     summary: 'Led cross-departmental initiative to modernize Confluence frontend build infrastructure.',
-    impact: '8.5x faster startup',
+    impact: '8.5x faster install and startup',
     tags: ['Technical Leadership', 'TypeScript'],
   },
   {
@@ -25,8 +25,8 @@ const projects = [
   {
     title: 'Aspera on Demand',
     company: 'IBM / Aspera',
-    summary: 'Built and optimized AWS deployment infrastructure for high-speed file transfers.',
-    impact: '15x faster deployment',
+    summary: 'Built and sped up the pipeline that builds product images and releases them to AWS Marketplace.',
+    impact: '15x faster build and release',
     tags: ['AWS', 'Automation'],
   },
 ];

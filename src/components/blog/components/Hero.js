@@ -661,8 +661,8 @@ export default function Hero() {
                 maxWidth: '600px',
               }}
             >
-              15+ years writing software for industry-leading companies.
-              UC Berkeley alumnus with a passion for building elegant solutions to complex problems.
+              I build web apps, and the frontend tooling and CI/CD that help teams ship them
+              faster. 15+ years at companies including Atlassian, Medallia and IBM.
             </Typography>
           </Box>
 

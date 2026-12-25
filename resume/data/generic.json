@@ -16,8 +16,8 @@
       "role": "Sr. Full Stack Engineer",
       "dates": "Feb 2026 – Present · Remote",
       "bullets": [
-        "Designed and shipped DES, a 0-to-1 AI data-classification platform: scrapes public data marketplaces (AWS Data Exchange, Datarade, Snowflake, Databricks), classifies listings into industries with Claude, routes low-confidence results to a human verification queue, and serves approved records from a vector + SQLite reference store designed to feed the company's analytics valuation model",
-        "Built the full delivery pipeline for it: Docker deployment to AWS via SSM, Bitbucket Pipelines CI with smoke tests, and an authenticated web UI for review workflows; currently running as an internal pre-launch pilot",
+        "Designed and shipped a 0-to-1 AI data-classification platform: collects listings, classifies them with Claude, and routes low-confidence results to a human review queue",
+        "Built its full delivery pipeline: Docker deployment to AWS via SSM, Bitbucket Pipelines CI with smoke tests, and an authenticated web UI for review workflows",
         "Contribute to the customer portal (Next.js, Microsoft Entra ID auth) and to data-governance API contract design for enterprise data-exchange compliance"
       ]
     },
@@ -35,7 +35,7 @@
       "role": "Software Engineer (Frontend), Central AI & Confluence",
       "dates": "Aug 2022 – Jun 2025 · Remote",
       "bullets": [
-        "Modernized Confluence frontend package management by migrating from Bolt to Yarn v2, cutting install time from 13 minutes to under 2 minutes (8.5x)",
+        "Modernized Confluence frontend package management by migrating from Bolt to Yarn v2, cutting dependency install and dev environment startup from 13 minutes to under 2 minutes (8.5x)",
         "Built and maintained React/Node.js/GraphQL features across Confluence and Central AI teams at enterprise scale"
       ]
     },
@@ -70,7 +70,7 @@
       "role": "Build & Release Engineer",
       "dates": "Jul 2011 – Jun 2015",
       "bullets": [
-        "Developed Aspera On Demand cloud offering on AWS; built build-status dashboard across dozens of products; reduced build process from 3 hours to 12 minutes (15x)"
+        "Developed Aspera On Demand cloud offering on AWS; built build-status dashboard across dozens of products; cut product image build and AWS Marketplace release from 3 hours to 12 minutes (15x)"
       ]
     }
   ]

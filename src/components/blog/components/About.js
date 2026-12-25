@@ -5,11 +5,12 @@ import Typography from '@mui/material/Typography';
 import Grid from '@mui/material/Grid';
 
 const techStack = [
-  { category: 'AI', items: ['Claude API', 'Claude Code', 'MCP servers', 'Agent workflows', 'LLM evaluation'] },
   { category: 'Frontend', items: ['React', 'TypeScript', 'GraphQL', 'Next.js'] },
+  { category: 'Build & CI/CD', items: ['Yarn', 'Jenkins', 'Bitbucket Pipelines', 'Docker'] },
   { category: 'Backend', items: ['Node.js', 'Ruby on Rails', 'Python'] },
+  { category: 'AI', items: ['Claude API', 'Claude Code', 'MCP servers', 'Agent workflows', 'LLM evaluation'] },
+  { category: 'Infrastructure', items: ['AWS', 'PostgreSQL', 'Redis'] },
   { category: 'Mobile', items: ['iOS', 'Android', 'Responsive Web'] },
-  { category: 'Infrastructure', items: ['AWS', 'PostgreSQL', 'Redis', 'Docker'] },
 ];
 
 export default function About() {
@@ -125,8 +126,10 @@ export default function About() {
                   mb: 4,
                 }}
               >
-                A software engineer by trade, I've worked at industry-leading companies over the
-                past 15 years and have collaborated with some of the brightest minds in the industry.
+                I started out as a build and release engineer, and in the 15 years since I&apos;ve kept
+                coming back to the same problem: making it faster and easier for teams to ship. That
+                has meant build systems, CI/CD, developer environments and frontend tooling,
+                alongside full stack product work.
               </Typography>
 
               <Typography
@@ -139,7 +142,7 @@ export default function About() {
                   mb: 4,
                 }}
               >
-                Lately most of my work is in AI. I build LLM-powered products end to end, from agent
+                Recently I&apos;ve also been building LLM-powered products end to end, from agent
                 workflows and classification pipelines to the review tools that keep a person in the
                 loop. At Atlassian I helped ship Rovo, the company&apos;s flagship AI product, and I&apos;ve
                 worked as a software expert improving training data for a top AI lab.
@@ -164,7 +167,7 @@ export default function About() {
               <Box
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', lg: 'repeat(5, 1fr)' },
+                  gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)' },
                   gap: 3,
                   pt: 4,
                   borderTop: '1px solid var(--color-border)',
